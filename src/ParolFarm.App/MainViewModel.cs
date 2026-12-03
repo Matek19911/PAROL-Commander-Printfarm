@@ -303,6 +303,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    // ---------------- Daten für die 3D-Ansicht
+
+    /// <summary>Ist-Gelenkwinkel; ohne Verbindung die Standby-Pose.</summary>
+    public double[] ViewJointsRad
+    {
+        get
+        {
+            var s = _robot.Status;
+            return s.Connected && s.FeedbackOk ? s.JointsRad : Parol6Model.StandbyRad;
+        }
+    }
+
+    public bool ViewGripperClosed => _robot.Status.GripperClosed;
+
+    /// <summary>Eingestellter Werkzeug-TCP im Basissystem (Achsenkreuz in der 3D-Ansicht).</summary>
+    public Pose ViewTcp => _robot.Kinematics.Forward(ViewJointsRad);
+
+    /// <summary>Gelenkwinkel des gewählten Punkts (transparent dargestellt) oder null.</summary>
+    public double[]? GhostJointsRad => SelectedWaypoint?.Model.JointsDeg is { Length: 6 } d
+        ? d.Select(x => x * Math.PI / 180).ToArray() : null;
+
     partial void OnSpeedOverrideChanged(double value)
     {
         _robot.SpeedOverride = value / 100.0;

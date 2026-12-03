@@ -13,7 +13,8 @@ Jede Änderung im Repository baut automatisch eine fertige `ParolFarm.exe`. Pyth
 oder eine Installation sind nicht nötig.
 
 1. Auf GitHub den Reiter **Actions** öffnen und den neuesten grünen Lauf von **Build** anklicken.
-2. Unten unter **Artifacts** die Datei `ParolFarm-win-x64` herunterladen und entpacken.
+2. Unten unter **Artifacts** die Datei `ParolFarm-win-x64` herunterladen und entpacken
+   (enthält `ParolFarm.exe` und den Lizenztext des 3D-Modells).
 3. `ParolFarm.exe` per Doppelklick starten.
 
 Bei Versions-Tags (z. B. `v0.1.0`) liegt die `.exe` zusätzlich unter **Releases**.
@@ -42,6 +43,22 @@ Einstellungen, Punkte und Programme liegen unter `%APPDATA%\ParolFarm\`.
   Fokus oder bleiben Eingaben länger als 250 ms aus, stoppt er.
 - Achsrichtung, Totzone, Kennlinie und der Modus *dominante Achse* sind unter
   *Einstellungen* einstellbar.
+
+### 3D-Ansicht
+
+Rechts im Fenster ist der Roboter in 3D zu sehen. Er folgt live den gemessenen Gelenkwinkeln, und
+der Greifer öffnet und schließt mit. Ohne Verbindung steht er in der Standby-Pose.
+
+- Linke Maustaste: drehen, rechte Maustaste: verschieben, Mausrad: zoomen, Doppelklick: zurücksetzen.
+- Das Achsenkreuz an der Greiferspitze zeigt den eingestellten TCP (X rot, Y grün, Z blau).
+- Der in der Liste gewählte Punkt wird blau-transparent angezeigt. So sieht man vor dem *Anfahren*,
+  wo der Roboter hinfährt. Das lässt sich oben links in der Ansicht abschalten.
+- Die Trennlinie zwischen Reitern und 3D-Ansicht lässt sich mit der Maus verschieben.
+
+**Hinweis zum TCP:** Der Endpunkt des Original-Kinematikmodells liegt bereits an der Spitze des
+originalen Pneumatik-Greifers (Greifer-TCP aus dem offiziellen Modell, Abweichung unter 1 mm).
+Ein unter *Einstellungen* eingetragener Werkzeug-Versatz gilt also zusätzlich zu dieser Spitze.
+Für den Original-Greifer bleibt er auf 0.
 
 ### Druckfarm (Reiter *Druckfarm*)
 
@@ -105,5 +122,13 @@ dotnet publish src/ParolFarm.App -c Release -r win-x64 --self-contained true -p:
 
 ## Lizenz
 
-GPL-3.0. Das Robotermodell und das Platinenprotokoll stammen aus der
+GPL-3.0. Das Kinematikmodell und das Platinenprotokoll stammen aus der
 [PAROL6-Commander-Software](https://github.com/PCrnjak/PAROL-commander-software) (GPL-3.0).
+
+**3D-Modell:** PAR6/PAROL6/MSG/SSG48 robot models by Source Robotics, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), aus
+[Source-Robotics/robot_descriptions](https://github.com/Source-Robotics/robot_descriptions).
+Verwendet werden `parol6_pneumatic.urdf` und die zugehörigen Darstellungs-Netze (unverändert).
+Änderung: Nicht benötigte Dateien (Kollisions-Netze, ungenutzte Netze `L1` und `L2`) wurden weggelassen.
+Die Netze liegen unter `src/ParolFarm.App/Assets/parol6/` und sind in die `.exe` eingebettet.
+Der Lizenztext liegt der `.exe` als `Lizenz-Robotermodell-CC-BY-4.0.txt` bei.

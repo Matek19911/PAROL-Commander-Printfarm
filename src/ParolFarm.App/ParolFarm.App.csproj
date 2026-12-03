@@ -14,6 +14,12 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
   </ItemGroup>
   <ItemGroup>
+    <!-- PAROL6-Modell von Source Robotics (CC BY 4.0), in die .exe eingebettet -->
+    <Resource Include="Assets\parol6\**\*.STL" />
+    <Resource Include="Assets\parol6\*.urdf" />
+    <None Update="Assets\parol6\LICENSE-CC-BY-4.0.txt" Link="Lizenz-Robotermodell-CC-BY-4.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ParolFarm.Core\ParolFarm.Core.csproj" />
   </ItemGroup>
 </Project>

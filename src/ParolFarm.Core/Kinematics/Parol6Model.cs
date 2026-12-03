@@ -69,4 +69,28 @@ public static class Parol6Model
             if (q[j] < MinRad(j) + marginRad || q[j] > MaxRad(j) - marginRad) return false;
         return true;
     }
+
+    // ---------------- Zuordnung zum offiziellen URDF-Modell (3D-Ansicht)
+
+    /// <summary>Gelenknamen im URDF von Source Robotics (robot_descriptions).</summary>
+    public static readonly string[] UrdfJointNames =
+        { "base_joint", "shoulder_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint" };
+
+    /// <summary>Nullpunkt-Versatz zwischen DH-Modell und URDF (rad). Vorzeichen sind überall +1.</summary>
+    public static readonly double[] UrdfOffsetRad = { 0, PI / 2, PI, 0, 0, PI };
+
+    /// <summary>Hub eines Greiferfingers im URDF (m). 0 = offen.</summary>
+    public const double UrdfFingerStroke = 0.0035;
+
+    /// <summary>
+    /// Wandelt Gelenkwinkel des DH-Modells in URDF-Gelenkwerte. Mit dieser Zuordnung liegt der
+    /// URDF-Rahmen "tcp" (Greifer-TCP) auf dem DH-Endrahmen (Abweichung unter 1 mm).
+    /// </summary>
+    public static Dictionary<string, double> ToUrdfJointValues(IReadOnlyList<double> q, double gripperClosed)
+    {
+        var d = new Dictionary<string, double>();
+        for (int j = 0; j < JointCount; j++) d[UrdfJointNames[j]] = q[j] + UrdfOffsetRad[j];
+        d["left_finger_joint"] = System.Math.Clamp(gripperClosed, 0, 1) * UrdfFingerStroke;
+        return d;
+    }
 }

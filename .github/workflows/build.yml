@@ -32,10 +32,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ParolFarm-win-x64
-          path: publish/ParolFarm.exe
+          path: |
+            publish/ParolFarm.exe
+            publish/Lizenz-Robotermodell-CC-BY-4.0.txt
 
       - name: Release anlegen (nur bei Versions-Tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: publish/ParolFarm.exe
+          files: |
+            publish/ParolFarm.exe
+            publish/Lizenz-Robotermodell-CC-BY-4.0.txt
