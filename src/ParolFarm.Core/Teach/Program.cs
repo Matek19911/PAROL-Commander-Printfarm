@@ -3,13 +3,27 @@ namespace ParolFarm.Core.Teach;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ParolFarm.Core.Kinematics;
+using ParolFarm.Core.Math;
 using ParolFarm.Core.Robot;
 
-/// <summary>Geteachter Punkt. Gespeichert werden Gelenkwinkel (eindeutig, inkl. Konfiguration).</summary>
+/// <summary>
+/// Geteachter Punkt. Im Basissystem zählen die Gelenkwinkel (eindeutig, inkl. Konfiguration).
+/// In einem Koordinatensystem zählt die TCP-Lage relativ dazu; die Gelenkwinkel dienen dann nur als
+/// Startwert für die inverse Kinematik.
+/// </summary>
 public sealed class Waypoint
 {
+    /// <summary>Platzhalter: die Druckplatte des Druckers, der gerade abgeräumt wird.</summary>
+    public const string PlateFrame = "Druckplatte";
+
     public string Name { get; set; } = "";
     public double[] JointsDeg { get; set; } = new double[6];
+    /// <summary>"" = Basis, <see cref="PlateFrame"/> oder Name eines Koordinatensystems.</summary>
+    public string Frame { get; set; } = "";
+    /// <summary>TCP-Lage relativ zum Koordinatensystem (mm / Grad).</summary>
+    public PoseMmDeg Local { get; set; }
+
+    [JsonIgnore] public bool InFrame => !string.IsNullOrEmpty(Frame);
 
     [JsonIgnore]
     public double[] JointsRad => JointsDeg.Select(d => d * System.Math.PI / 180).ToArray();
@@ -66,8 +80,10 @@ public sealed class RobotProject
 {
     public List<Waypoint> Waypoints { get; set; } = new();
     public List<RobotProgram> Programs { get; set; } = new();
+    public List<UserFrame> Frames { get; set; } = new();
 
     public Waypoint? FindWaypoint(string name) => Waypoints.FirstOrDefault(w => w.Name == name);
+    public UserFrame? FindFrame(string name) => Frames.FirstOrDefault(f => f.Name == name);
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
@@ -97,17 +113,28 @@ public sealed class ProgramRunner
     public event Action<int>? StepStarted;
     public event Action<string>? Log;
 
-    public async Task<bool> RunAsync(RobotProgram program, RobotProject project, CancellationToken ct)
+    /// <param name="activePlate">Koordinatensystem, für das der Platzhalter "Druckplatte" steht.</param>
+    public async Task<bool> RunAsync(RobotProgram program, RobotProject project, CancellationToken ct, string? activePlate = null)
     {
-        // Vorab prüfen, ob alle Punkte existieren
+        // Vorab prüfen, ob alle Punkte existieren und erreichbar sind
+        var resolved = new Dictionary<string, ResolvedWaypoint>();
         foreach (var s in program.Steps)
         {
-            string? wp = s switch { MoveJStep m => m.Waypoint, MoveLStep l => l.Waypoint, _ => null };
-            if (wp != null && project.FindWaypoint(wp) == null)
+            string? name = s switch { MoveJStep m => m.Waypoint, MoveLStep l => l.Waypoint, _ => null };
+            if (name == null || resolved.ContainsKey(name)) continue;
+            var wp = project.FindWaypoint(name);
+            if (wp == null)
             {
-                Log?.Invoke($"Programm '{program.Name}': Punkt '{wp}' existiert nicht");
+                Log?.Invoke($"Programm '{program.Name}': Punkt '{name}' existiert nicht");
                 return false;
             }
+            var r = WaypointResolver.Resolve(project, wp, _robot.Kinematics, activePlate, out var err);
+            if (r == null)
+            {
+                Log?.Invoke($"Programm '{program.Name}': Punkt '{name}': {err}");
+                return false;
+            }
+            resolved[name] = r;
         }
 
         Log?.Invoke($"Programm '{program.Name}' gestartet");
@@ -119,7 +146,7 @@ public sealed class ProgramRunner
             bool ok;
             try
             {
-                ok = await RunStep(step, project, ct);
+                ok = await RunStep(step, resolved, ct);
             }
             catch (OperationCanceledException)
             {
@@ -136,17 +163,14 @@ public sealed class ProgramRunner
         return true;
     }
 
-    async Task<bool> RunStep(ProgramStep step, RobotProject project, CancellationToken ct)
+    async Task<bool> RunStep(ProgramStep step, Dictionary<string, ResolvedWaypoint> points, CancellationToken ct)
     {
         switch (step)
         {
             case MoveJStep m:
-                return await _robot.MoveJAsync(project.FindWaypoint(m.Waypoint)!.JointsRad, m.SpeedPercent / 100.0, ct);
+                return await _robot.MoveJAsync(points[m.Waypoint].JointsRad, m.SpeedPercent / 100.0, ct);
             case MoveLStep l:
-            {
-                var target = _robot.Kinematics.Forward(project.FindWaypoint(l.Waypoint)!.JointsRad);
-                return await _robot.MoveLAsync(target, l.SpeedMmS / 1000.0, ct);
-            }
+                return await _robot.MoveLAsync(points[l.Waypoint].Tcp, l.SpeedMmS / 1000.0, ct);
             case GripperStep g:
                 if (_robot.MotionBlockReason() is string r) { Log?.Invoke(r); return false; }
                 _robot.SetGripper(g.Close);

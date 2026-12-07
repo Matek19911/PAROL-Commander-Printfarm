@@ -44,6 +44,28 @@ Einstellungen, Punkte und Programme liegen unter `%APPDATA%\ParolFarm\`.
 - Achsrichtung, Totzone, Kennlinie und der Modus *dominante Achse* sind unter
   *Einstellungen* einstellbar.
 
+### Zelle: Druckplatten und Kiste (Koordinatensysteme)
+
+Wie Features am UR: Jede Druckplatte und die Ablagekiste bekommen ein eigenes Koordinatensystem
+(Reiter **Zelle**). Punkte können relativ dazu gespeichert werden. Wird ein Drucker verschoben,
+wird nur seine Platte neu geteacht, die Punkte und Programme bleiben gültig.
+
+1. **Zelle → ＋ Neu**, Art *Druckplatte* (bzw. *Kiste*), Namen vergeben.
+2. Mit der Greiferspitze drei Punkte anfahren und übernehmen: **1** Ursprung (z. B. vordere linke
+   Plattenecke), **2** ein Punkt weiter rechts an der Vorderkante (X-Richtung), **3** ein Punkt weiter
+   hinten (Y-Seite). **Koordinatensystem berechnen**, Werte prüfen, **Speichern**.
+   Alternativ X/Y/Z und Drehung direkt eintragen und von Hand feinjustieren.
+3. Beim Drucker (Reiter *Druckfarm*) unter **Druckplatte** das Koordinatensystem wählen.
+4. Beim Teachen unter **Speichern relativ zu** wählen:
+   - *Basis*: fester Punkt (wie bisher, gespeichert als Gelenkwinkel).
+   - *Druckplatte*: Platzhalter für die Platte des Druckers, der gerade abgeräumt wird. Beim Teachen
+     und Testen gilt die unter **Druckplatte =** gewählte Platte. So funktioniert ein
+     Entnahme-Programm für jeden Drucker mit gleichem Teil.
+   - *Kiste* oder ein anderes Koordinatensystem: der Punkt wandert mit diesem.
+
+Vor jedem Programmstart prüft die Software, ob alle Punkte erreichbar sind. Erst dann fährt der Roboter los.
+Platten und Kiste erscheinen in der 3D-Ansicht.
+
 ### 3D-Ansicht
 
 Rechts im Fenster ist der Roboter in 3D zu sehen. Er folgt live den gemessenen Gelenkwinkeln, und

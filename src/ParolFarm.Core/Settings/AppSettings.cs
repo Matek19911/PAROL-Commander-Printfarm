@@ -34,6 +34,10 @@ public sealed class AppSettings
     public double JogMaxAngularDegS { get; set; } = 30;
     public double JogMaxJointDegS { get; set; } = 30;
     public SpaceMouseSettings SpaceMouse { get; set; } = new();
+    /// <summary>Druckplatte, für die der Platzhalter "Druckplatte" beim Teachen und Testen steht.</summary>
+    public string? ActivePlateFrame { get; set; }
+    /// <summary>Koordinatensystem, in dem neue Punkte gespeichert werden ("" = Basis).</summary>
+    public string TeachFrame { get; set; } = "";
 
     public static string DataDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ParolFarm");

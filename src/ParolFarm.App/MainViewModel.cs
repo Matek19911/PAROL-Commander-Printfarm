@@ -21,8 +21,9 @@ public sealed partial class WaypointItem : ObservableObject
     public string Name => Model.Name;
     public void Refresh(Parol6Kinematics kin)
     {
-        var p = kin.Forward(Model.JointsRad).ToMmDeg();
-        Summary = $"X {p.X:F1}  Y {p.Y:F1}  Z {p.Z:F1}  |  Rx {p.Rx:F1}  Ry {p.Ry:F1}  Rz {p.Rz:F1}";
+        var p = Model.InFrame ? Model.Local : kin.Forward(Model.JointsRad).ToMmDeg();
+        var frame = Model.InFrame ? Model.Frame : "Basis";
+        Summary = $"[{frame}]  X {p.X:F1}  Y {p.Y:F1}  Z {p.Z:F1}  |  Rx {p.Rx:F1}  Ry {p.Ry:F1}  Rz {p.Rz:F1}";
         OnPropertyChanged(nameof(Name));
     }
 }
@@ -158,6 +159,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SpeedOverride = Settings.SpeedOverridePercent;
         RefreshPorts();
         SelectedPort = Settings.ComPort != null && Ports.Contains(Settings.ComPort) ? Settings.ComPort : Ports.FirstOrDefault();
+        InitCell();
         RebuildWaypoints();
         RebuildPrograms();
         InitFarm();
@@ -321,8 +323,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public Pose ViewTcp => _robot.Kinematics.Forward(ViewJointsRad);
 
     /// <summary>Gelenkwinkel des gewählten Punkts (transparent dargestellt) oder null.</summary>
-    public double[]? GhostJointsRad => SelectedWaypoint?.Model.JointsDeg is { Length: 6 } d
-        ? d.Select(x => x * Math.PI / 180).ToArray() : null;
+    public double[]? GhostJointsRad
+    {
+        get
+        {
+            var wp = SelectedWaypoint?.Model;
+            if (wp == null || wp.JointsDeg.Length != 6) return null;
+            if (!wp.InFrame) return wp.JointsRad;
+            // Ergebnis zwischenspeichern, die IK muss nicht 30-mal pro Sekunde laufen
+            var key = (wp, wp.Local, wp.Frame, ActivePlate, _frameVersion);
+            if (!Equals(key, _ghostKey))
+            {
+                _ghostKey = key;
+                _ghostJoints = WaypointResolver.Resolve(_project, wp, _robot.Kinematics, ActivePlate, out _)?.JointsRad;
+            }
+            return _ghostJoints;
+        }
+    }
+    object? _ghostKey;
+    double[]? _ghostJoints;
 
     partial void OnSpeedOverrideChanged(double value)
     {
@@ -422,7 +441,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var name = NewWaypointName.Trim();
         if (name.Length == 0) { AddLog("Bitte einen Namen eingeben"); return; }
         if (_project.FindWaypoint(name) != null) { AddLog($"Punkt '{name}' existiert schon – 'Überschreiben' verwenden"); return; }
-        var wp = new Waypoint { Name = name, JointsDeg = _robot.CurrentJoints().Select(r => r * 180 / Math.PI).ToArray() };
+        var wp = new Waypoint { Name = name };
+        if (!WaypointResolver.Teach(_project, wp, TeachFrameKey, _robot.CurrentJoints(), _robot.Kinematics, ActivePlate, out var err))
+        {
+            AddLog($"Punkt nicht gespeichert: {err}");
+            return;
+        }
         _project.Waypoints.Add(wp);
         SaveProject();
         RebuildWaypoints();
@@ -446,7 +470,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var r = MessageBox.Show($"Punkt '{SelectedWaypoint.Name}' mit der aktuellen Position überschreiben?", "Punkt überschreiben",
             MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        SelectedWaypoint.Model.JointsDeg = _robot.CurrentJoints().Select(v => v * 180 / Math.PI).ToArray();
+        var wpm = SelectedWaypoint.Model;
+        if (!WaypointResolver.Teach(_project, wpm, wpm.Frame, _robot.CurrentJoints(), _robot.Kinematics, ActivePlate, out var err))
+        {
+            AddLog($"Punkt nicht überschrieben: {err}");
+            return;
+        }
         SaveProject();
         SelectedWaypoint.Refresh(_robot.Kinematics);
         AddLog($"Punkt '{SelectedWaypoint.Name}' überschrieben");
@@ -490,11 +519,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async void StartMoveToSelected(bool linear)
     {
         if (SelectedWaypoint == null) return;
-        var wp = SelectedWaypoint.Model;
+        var r = WaypointResolver.Resolve(_project, SelectedWaypoint.Model, _robot.Kinematics, ActivePlate, out var err);
+        if (r == null) { AddLog($"Anfahren nicht möglich: {err}"); return; }
         if (linear)
-            await _robot.MoveLAsync(_robot.Kinematics.Forward(wp.JointsRad), 0.1 * MoveSpeedPercent / 100.0); // 100 % = 100 mm/s
+            await _robot.MoveLAsync(r.Tcp, 0.1 * MoveSpeedPercent / 100.0); // 100 % = 100 mm/s
         else
-            await _robot.MoveJAsync(wp.JointsRad, MoveSpeedPercent / 100.0);
+            await _robot.MoveJAsync(r.JointsRad, MoveSpeedPercent / 100.0);
     }
 
     public void StopMoveToSelected() => _robot.StopMotion();
@@ -655,7 +685,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ProgramRunning = true;
         try
         {
-            await _runner.RunAsync(SelectedProgram.Model, _project, _programCts.Token);
+            await _runner.RunAsync(SelectedProgram.Model, _project, _programCts.Token, ActivePlate);
         }
         finally
         {

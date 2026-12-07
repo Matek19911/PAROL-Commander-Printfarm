@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using ParolFarm.Core.Kinematics;
 using ParolFarm.Core.Math;
+using ParolFarm.Core.Teach;
 
 namespace ParolFarm.App.Views;
 
@@ -117,15 +118,69 @@ public sealed class RobotView3D : Border
             var tcp = Axes(0.05, 0.002);
             tcp.Transform = _tcpTransform;
             _viewport.Children.Add(new ModelVisual3D { Content = tcp });
-            // Transparente Teile zuletzt zeichnen
-            _viewport.Children.Add(_ghostRoot);
-            Update(Parol6Model.StandbyRad, false, null, null);
         }
         catch (Exception ex)
         {
             _model = null;
             _error.Text = "Robotermodell konnte nicht geladen werden: " + ex.Message;
         }
+        // Transparente Teile zuletzt zeichnen
+        _viewport.Children.Add(_framesRoot);
+        _viewport.Children.Add(_ghostRoot);
+        Update(Parol6Model.StandbyRad, false, null, null);
+    }
+
+    readonly ModelVisual3D _framesRoot = new();
+
+    /// <summary>Zeichnet Druckplatten, Kisten und weitere Koordinatensysteme der Zelle.</summary>
+    public void SetFrames(IEnumerable<UserFrame> frames)
+    {
+        var group = new Model3DGroup();
+        foreach (var f in frames)
+        {
+            var g = new Model3DGroup();
+            double sx = f.SizeX / 1000, sy = f.SizeY / 1000, sz = f.SizeZ / 1000;
+            switch (f.Kind)
+            {
+                case FrameKind.Druckplatte when sx > 0 && sy > 0:
+                {
+                    var m = new MeshGeometry3D();
+                    AddBox(m, new Point3D(0, 0, -0.004), new Point3D(sx, sy, -0.0003));
+                    var mat = new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3E)));
+                    g.Children.Add(new GeometryModel3D(m, mat) { BackMaterial = mat });
+                    break;
+                }
+                case FrameKind.Kiste when sx > 0 && sy > 0:
+                {
+                    double h = sz > 0 ? sz : 0.1, w = 0.003;
+                    var m = new MeshGeometry3D();
+                    AddBox(m, new Point3D(0, 0, -h), new Point3D(sx, sy, -h + w));        // Boden
+                    AddBox(m, new Point3D(0, 0, -h), new Point3D(sx, w, 0));               // vorne
+                    AddBox(m, new Point3D(0, sy - w, -h), new Point3D(sx, sy, 0));         // hinten
+                    AddBox(m, new Point3D(0, 0, -h), new Point3D(w, sy, 0));               // links
+                    AddBox(m, new Point3D(sx - w, 0, -h), new Point3D(sx, sy, 0));         // rechts
+                    var mat = new DiffuseMaterial(new SolidColorBrush(Color.FromArgb(0x90, 0xB8, 0x86, 0x4B)));
+                    g.Children.Add(new GeometryModel3D(m, mat) { BackMaterial = mat });
+                    break;
+                }
+            }
+            g.Children.Add(Axes(0.06, 0.0025));
+            g.Transform = new MatrixTransform3D(ToMatrix(Pose.FromMmDeg(f.Pose)));
+            group.Children.Add(g);
+        }
+        group.Freeze();
+        _framesRoot.Content = group;
+    }
+
+    static void AddBox(MeshGeometry3D m, Point3D a, Point3D b)
+    {
+        Point3D P(double x, double y, double z) => new(x, y, z);
+        AddQuad(m, P(a.X, a.Y, a.Z), P(a.X, b.Y, a.Z), P(b.X, b.Y, a.Z), P(b.X, a.Y, a.Z));
+        AddQuad(m, P(a.X, a.Y, b.Z), P(b.X, a.Y, b.Z), P(b.X, b.Y, b.Z), P(a.X, b.Y, b.Z));
+        AddQuad(m, P(a.X, a.Y, a.Z), P(b.X, a.Y, a.Z), P(b.X, a.Y, b.Z), P(a.X, a.Y, b.Z));
+        AddQuad(m, P(a.X, b.Y, a.Z), P(a.X, b.Y, b.Z), P(b.X, b.Y, b.Z), P(b.X, b.Y, a.Z));
+        AddQuad(m, P(a.X, a.Y, a.Z), P(a.X, a.Y, b.Z), P(a.X, b.Y, b.Z), P(a.X, b.Y, a.Z));
+        AddQuad(m, P(b.X, a.Y, a.Z), P(b.X, b.Y, a.Z), P(b.X, b.Y, b.Z), P(b.X, a.Y, b.Z));
     }
 
     readonly List<Model3DGroup> _ghostModels = new();
@@ -223,13 +278,7 @@ public sealed class RobotView3D : Border
     static GeometryModel3D Box(Point3D a, Point3D b, Color c)
     {
         var m = new MeshGeometry3D();
-        Point3D P(double x, double y, double z) => new(x, y, z);
-        AddQuad(m, P(a.X, a.Y, a.Z), P(a.X, b.Y, a.Z), P(b.X, b.Y, a.Z), P(b.X, a.Y, a.Z));
-        AddQuad(m, P(a.X, a.Y, b.Z), P(b.X, a.Y, b.Z), P(b.X, b.Y, b.Z), P(a.X, b.Y, b.Z));
-        AddQuad(m, P(a.X, a.Y, a.Z), P(b.X, a.Y, a.Z), P(b.X, a.Y, b.Z), P(a.X, a.Y, b.Z));
-        AddQuad(m, P(a.X, b.Y, a.Z), P(a.X, b.Y, b.Z), P(b.X, b.Y, b.Z), P(b.X, b.Y, a.Z));
-        AddQuad(m, P(a.X, a.Y, a.Z), P(a.X, a.Y, b.Z), P(a.X, b.Y, b.Z), P(a.X, b.Y, a.Z));
-        AddQuad(m, P(b.X, a.Y, a.Z), P(b.X, b.Y, a.Z), P(b.X, b.Y, b.Z), P(b.X, a.Y, b.Z));
+        AddBox(m, a, b);
         var mat = new EmissiveMaterial(new SolidColorBrush(c));
         var grp = new MaterialGroup();
         grp.Children.Add(new DiffuseMaterial(Brushes.Black));

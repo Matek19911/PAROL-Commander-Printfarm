@@ -82,6 +82,7 @@ public sealed partial class MainViewModel
     [ObservableProperty] bool _edEnabled = true;
     [ObservableProperty] bool _edHasRobot;
     [ObservableProperty] string? _edRemovalProgram;
+    [ObservableProperty] string? _edPlateFrame;
     [ObservableProperty] double _edReleaseTemp = 30;
     [ObservableProperty] string _edBedGcode = "";
     [ObservableProperty] int _edBedWait = 20;
@@ -305,7 +306,7 @@ public sealed partial class MainViewModel
         if (value == null) return;
         EdName = value.Name; EdKind = value.Kind; EdHost = value.Host; EdSerial = value.Serial;
         EdAccessCode = value.AccessCode; EdEnabled = value.Enabled; EdHasRobot = value.HasRobot;
-        EdRemovalProgram = value.RemovalProgram; EdReleaseTemp = value.ReleaseTemperatureC;
+        EdRemovalProgram = value.RemovalProgram; EdPlateFrame = value.PlateFrame; EdReleaseTemp = value.ReleaseTemperatureC;
         EdBedGcode = value.BedDownGcode; EdBedWait = value.BedMoveWaitSeconds;
     }
 
@@ -335,7 +336,7 @@ public sealed partial class MainViewModel
                 "Drucker speichern", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         p.Name = EdName.Trim(); p.Kind = EdKind; p.Host = EdHost.Trim(); p.Serial = EdSerial.Trim();
         p.AccessCode = EdAccessCode.Trim(); p.Enabled = EdEnabled; p.HasRobot = EdHasRobot;
-        p.RemovalProgram = EdRemovalProgram; p.ReleaseTemperatureC = Math.Clamp(EdReleaseTemp, 15, 60);
+        p.RemovalProgram = EdRemovalProgram; p.PlateFrame = EdPlateFrame; p.ReleaseTemperatureC = Math.Clamp(EdReleaseTemp, 15, 60);
         p.BedDownGcode = EdBedGcode; p.BedMoveWaitSeconds = Math.Clamp(EdBedWait, 0, 300);
         SaveFarm();
         RebuildPrinterConfigs();
@@ -370,7 +371,7 @@ public sealed partial class MainViewModel
             ProgramRunning = true;
             try
             {
-                bool ok = await _runner.RunAsync(prog, _project, _programCts.Token);
+                bool ok = await _runner.RunAsync(prog, _project, _programCts.Token, printer.PlateFrame);
                 return ok ? new RemovalOutcome(RemovalResult.Done) : new RemovalOutcome(RemovalResult.Failed, "Programm abgebrochen – Roboter und Platte prüfen");
             }
             finally

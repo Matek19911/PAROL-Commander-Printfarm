@@ -187,6 +187,15 @@
                                     <Button DockPanel.Dock="Right" Content="＋ Aktuelle Position speichern" Command="{Binding AddWaypointCommand}" FontWeight="SemiBold" />
                                     <TextBox Text="{Binding NewWaypointName, UpdateSourceTrigger=PropertyChanged}" />
                                 </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Label}" Text="Speichern relativ zu:" />
+                                    <ComboBox Grid.Column="1" Margin="3" ItemsSource="{Binding TeachFrameChoices}" SelectedItem="{Binding TeachFrame}"
+                                              ToolTip="Basis: fester Punkt. Druckplatte: wandert mit der Platte des jeweiligen Druckers. Sonst: das gewählte Koordinatensystem (z. B. Kiste)." />
+                                    <TextBlock Style="{StaticResource Label}" Grid.Column="2" Text="Druckplatte =" />
+                                    <ComboBox Grid.Column="3" Margin="3" ItemsSource="{Binding PlateFrameNames}" SelectedItem="{Binding ActivePlate}"
+                                              ToolTip="Für welche Platte der Platzhalter 'Druckplatte' beim Teachen, Anfahren und Testen steht. In der Farm gilt die Platte des Druckers." />
+                                </Grid>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Bottom">
                                 <StackPanel Orientation="Horizontal">
@@ -295,6 +304,104 @@
                             <Button Content="Löschen" Command="{Binding DeleteStepCommand}" />
                         </UniformGrid>
                     </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ===================== Zelle (Koordinatensysteme) ===================== -->
+            <TabItem Header="  Zelle  ">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="260" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <GroupBox Header="Koordinatensysteme">
+                        <DockPanel>
+                            <UniformGrid DockPanel.Dock="Bottom" Columns="2">
+                                <Button Content="＋ Neu" Command="{Binding NewFrameCommand}" />
+                                <Button Content="Löschen" Command="{Binding DeleteFrameCommand}" />
+                            </UniformGrid>
+                            <ListBox ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame}" Margin="0,4">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="2">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Kind}" Foreground="#555" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </GroupBox>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <GroupBox Header="Ausgewähltes Koordinatensystem">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition /><ColumnDefinition Width="40" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Name" />
+                                        <TextBox Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding FrName}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="1" Text="Art" />
+                                        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="3" ItemsSource="{Binding FrameKinds}" SelectedItem="{Binding FrKind}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="2" Text="X (mm)" />
+                                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding FrX}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="2" Grid.Column="2" Text="Rx" />
+                                        <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding FrRx}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="3" Text="Y (mm)" />
+                                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding FrY}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="3" Grid.Column="2" Text="Ry" />
+                                        <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding FrRy}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="4" Text="Z (mm)" />
+                                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding FrZ}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="4" Grid.Column="2" Text="Rz" />
+                                        <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding FrRz}" />
+                                        <TextBlock Style="{StaticResource Label}" Grid.Row="5" Text="Größe (mm)" />
+                                        <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Label}" Text="X" />
+                                            <TextBox Width="60" Text="{Binding FrSizeX}" />
+                                            <TextBlock Style="{StaticResource Label}" Text="Y" />
+                                            <TextBox Width="60" Text="{Binding FrSizeY}" />
+                                            <TextBlock Style="{StaticResource Label}" Text="Höhe" />
+                                            <TextBox Width="60" Text="{Binding FrSizeZ}" ToolTip="Nur für Kisten: Tiefe der Kiste unter dem Ursprung" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock TextWrapping="Wrap" Foreground="#555" Margin="3">
+                                        Lage im Roboter-Basissystem: X, Y, Z in mm, Rx, Ry, Rz als Rotationsvektor in Grad (wie UR).
+                                        Die Größe dient nur der 3D-Ansicht.
+                                    </TextBlock>
+                                    <Button Content="Speichern" Command="{Binding SaveFrameCommand}" FontWeight="SemiBold" HorizontalAlignment="Left" MinWidth="140" />
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Mit 3 Punkten teachen (wie Ebene am UR)">
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap" Foreground="#555" Margin="3">
+                                        Mit der Greiferspitze nacheinander drei Punkte anfahren und jeweils übernehmen.
+                                        Druckplatte: 1 = vordere linke Ecke, 2 = weiter rechts an der Vorderkante, 3 = weiter hinten auf der Platte.
+                                        Kiste: dasselbe an der Oberkante des Rands. Z zeigt dann nach oben.
+                                    </TextBlock>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                        <Button Content="1  Ursprung übernehmen" Command="{Binding TeachP1Command}" />
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="{Binding FrP1}" FontFamily="Consolas" />
+                                        <Button Grid.Row="1" Content="2  Punkt auf X-Achse übernehmen" Command="{Binding TeachP2Command}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Label}" Text="{Binding FrP2}" FontFamily="Consolas" />
+                                        <Button Grid.Row="2" Content="3  Punkt auf Y-Seite übernehmen" Command="{Binding TeachP3Command}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Label}" Text="{Binding FrP3}" FontFamily="Consolas" />
+                                    </Grid>
+                                    <Button Content="Koordinatensystem berechnen" Command="{Binding ComputeFrameCommand}" HorizontalAlignment="Left" MinWidth="230" Margin="3,6,3,3" />
+                                    <TextBlock TextWrapping="Wrap" Foreground="#555" Margin="3">
+                                        Die berechneten Werte erscheinen oben und lassen sich noch von Hand anpassen. Erst „Speichern“ übernimmt sie.
+                                    </TextBlock>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="So funktioniert es">
+                                <TextBlock TextWrapping="Wrap" Margin="3">
+                                    Punkte, die relativ zu „Druckplatte“ gespeichert sind, hängen an der Platte des Druckers, der gerade abgeräumt wird
+                                    (Einstellung „Druckplatte“ beim Drucker). Ein Entnahme-Programm funktioniert so für jeden Drucker mit gleichem Teil.
+                                    Wird ein Drucker verschoben, nur seine Platte hier neu teachen, die Punkte wandern mit.
+                                    Punkte relativ zur Kiste wandern entsprechend mit der Kiste.
+                                </TextBlock>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </TabItem>
 
@@ -479,7 +586,7 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="135" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
                                     </Grid.RowDefinitions>
                                     <TextBlock Style="{StaticResource Label}" Text="Name" />
                                     <TextBox Grid.Column="1" Text="{Binding EdName}" />
@@ -496,13 +603,16 @@
                                     <TextBlock Style="{StaticResource Label}" Grid.Row="7" Text="Entnahme-Programm" />
                                     <ComboBox Grid.Row="7" Grid.Column="1" Margin="3" ItemsSource="{Binding ProgramNames}" SelectedItem="{Binding EdRemovalProgram}"
                                               IsEnabled="{Binding EdHasRobot}" />
-                                    <TextBlock Style="{StaticResource Label}" Grid.Row="8" Text="Release-Temp. (°C)" />
-                                    <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding EdReleaseTemp}" />
-                                    <TextBlock Style="{StaticResource Label}" Grid.Row="9" Text="Bett-G-Code" VerticalAlignment="Top" />
-                                    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding EdBedGcode}" AcceptsReturn="True" Height="60"
+                                    <TextBlock Style="{StaticResource Label}" Grid.Row="8" Text="Druckplatte" />
+                                    <ComboBox Grid.Row="8" Grid.Column="1" Margin="3" ItemsSource="{Binding PlateFrameNames}" SelectedItem="{Binding EdPlateFrame}"
+                                              IsEnabled="{Binding EdHasRobot}" ToolTip="Koordinatensystem der Platte (Reiter 'Zelle'). Dafür steht 'Druckplatte' im Entnahme-Programm." />
+                                    <TextBlock Style="{StaticResource Label}" Grid.Row="9" Text="Release-Temp. (°C)" />
+                                    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding EdReleaseTemp}" />
+                                    <TextBlock Style="{StaticResource Label}" Grid.Row="10" Text="Bett-G-Code" VerticalAlignment="Top" />
+                                    <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding EdBedGcode}" AcceptsReturn="True" Height="60"
                                              FontFamily="Consolas" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" />
-                                    <TextBlock Style="{StaticResource Label}" Grid.Row="10" Text="Warten danach (s)" />
-                                    <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding EdBedWait}" />
+                                    <TextBlock Style="{StaticResource Label}" Grid.Row="11" Text="Warten danach (s)" />
+                                    <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding EdBedWait}" />
                                 </Grid>
                                 <UniformGrid Columns="2">
                                     <Button Content="Speichern &amp; verbinden" Command="{Binding SavePrinterCommand}" FontWeight="SemiBold" />

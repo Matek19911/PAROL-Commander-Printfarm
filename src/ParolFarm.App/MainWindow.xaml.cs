@@ -31,6 +31,9 @@ public partial class MainWindow : Window
             b.LostMouseCapture += (_, _) => _vm.StopMoveToSelected();
         }
 
+        _vm.FramesChanged += () => RobotView.SetFrames(_vm.Frames);
+        RobotView.SetFrames(_vm.Frames);
+
         SourceInitialized += (_, _) => _vm.AttachSpaceMouse(this);
         Activated += (_, _) => _vm.SetWindowActive(true);
         Deactivated += (_, _) => _vm.SetWindowActive(false);

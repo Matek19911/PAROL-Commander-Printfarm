@@ -20,6 +20,8 @@ public sealed class PrinterConfig
     public bool HasRobot { get; set; }
     /// <summary>Name des Roboterprogramms für die Entnahme.</summary>
     public string? RemovalProgram { get; set; }
+    /// <summary>Koordinatensystem der Druckplatte (steht im Entnahme-Programm für "Druckplatte").</summary>
+    public string? PlateFrame { get; set; }
     /// <summary>Bett-Temperatur, unter der das Teil entnommen wird (°C).</summary>
     public double ReleaseTemperatureC { get; set; } = 30;
     /// <summary>G-Code, der nach Druckende gesendet wird (Bett nach unten). Leer = nichts senden.</summary>
