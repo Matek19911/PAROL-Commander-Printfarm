@@ -129,23 +129,26 @@
                     <StackPanel Grid.Column="1">
                         <GroupBox Header="Jog (gedrückt halten)">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <RadioButton Content="Basis" IsChecked="{Binding ToolFrame, Converter={StaticResource Not}}" Margin="4" />
-                                    <RadioButton Content="Werkzeug (TCP)" IsChecked="{Binding ToolFrame}" Margin="4" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                    <TextBlock Text="Richtungen gelten im:" Style="{StaticResource Label}" />
+                                    <RadioButton Content="Basis" IsChecked="{Binding ToolFrame, Converter={StaticResource Not}}" Margin="4" FontWeight="SemiBold" />
+                                    <RadioButton Content="Werkzeug (TCP)" IsChecked="{Binding ToolFrame}" Margin="4" FontWeight="SemiBold" />
                                 </StackPanel>
+                                <TextBlock Foreground="#555" TextWrapping="Wrap" Margin="3,0,3,6"
+                                           Text="Das gewählte Achsenkreuz ist in der 3D-Ansicht groß und mit X+ / X− usw. beschriftet." />
                                 <UniformGrid Columns="4" x:Name="CartJog">
-                                    <Button Style="{StaticResource JogButton}" Tag="X-" Content="X −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="X+" Content="X +" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Rx-" Content="Rx −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Rx+" Content="Rx +" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Y-" Content="Y −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Y+" Content="Y +" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Ry-" Content="Ry −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Ry+" Content="Ry +" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Z-" Content="Z −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Z+" Content="Z +" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Rz-" Content="Rz −" />
-                                    <Button Style="{StaticResource JogButton}" Tag="Rz+" Content="Rz +" />
+                                    <Button Style="{StaticResource JogX}" Tag="X-" Content="X −" />
+                                    <Button Style="{StaticResource JogX}" Tag="X+" Content="X +" />
+                                    <Button Style="{StaticResource JogX}" Tag="Rx-" Content="Rx −" />
+                                    <Button Style="{StaticResource JogX}" Tag="Rx+" Content="Rx +" />
+                                    <Button Style="{StaticResource JogY}" Tag="Y-" Content="Y −" />
+                                    <Button Style="{StaticResource JogY}" Tag="Y+" Content="Y +" />
+                                    <Button Style="{StaticResource JogY}" Tag="Ry-" Content="Ry −" />
+                                    <Button Style="{StaticResource JogY}" Tag="Ry+" Content="Ry +" />
+                                    <Button Style="{StaticResource JogZ}" Tag="Z-" Content="Z −" />
+                                    <Button Style="{StaticResource JogZ}" Tag="Z+" Content="Z +" />
+                                    <Button Style="{StaticResource JogZ}" Tag="Rz-" Content="Rz −" />
+                                    <Button Style="{StaticResource JogZ}" Tag="Rz+" Content="Rz +" />
                                 </UniformGrid>
                                 <TextBlock Text="Gelenke" Margin="3,8,3,2" Foreground="#555" />
                                 <UniformGrid Columns="4" x:Name="JointJog">

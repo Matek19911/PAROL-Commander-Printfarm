@@ -72,7 +72,9 @@ Rechts im Fenster ist der Roboter in 3D zu sehen. Er folgt live den gemessenen G
 der Greifer öffnet und schließt mit. Ohne Verbindung steht er in der Standby-Pose.
 
 - Linke Maustaste: drehen, rechte Maustaste: verschieben, Mausrad: zoomen, Doppelklick: zurücksetzen.
-- Das Achsenkreuz an der Greiferspitze zeigt den eingestellten TCP (X rot, Y grün, Z blau).
+- Achsenkreuze für Basis und TCP (X rot, Y grün, Z blau). Das Koordinatensystem, in dem gerade gejoggt
+  wird, ist groß dargestellt und mit **X+ / X− / Y+ / Y− / Z+ / Z−** beschriftet. Die positive Richtung
+  hat eine Pfeilspitze, die negative ist blass. Die Jog-Tasten haben dieselben Farben.
 - Der in der Liste gewählte Punkt wird blau-transparent angezeigt. So sieht man vor dem *Anfahren*,
   wo der Roboter hinfährt. Das lässt sich oben links in der Ansicht abschalten.
 - Die Trennlinie zwischen Reitern und 3D-Ansicht lässt sich mit der Maus verschieben.

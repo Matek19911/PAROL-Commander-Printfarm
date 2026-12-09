@@ -53,6 +53,19 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="ClickMode" Value="Press" />
         </Style>
+        <!-- Jog-Tasten in den Achsfarben der 3D-Ansicht: X rot, Y grün, Z blau -->
+        <Style x:Key="JogX" TargetType="Button" BasedOn="{StaticResource JogButton}">
+            <Setter Property="Background" Value="#FDE2E1" />
+            <Setter Property="Foreground" Value="#B71C1C" />
+        </Style>
+        <Style x:Key="JogY" TargetType="Button" BasedOn="{StaticResource JogButton}">
+            <Setter Property="Background" Value="#DFF3E3" />
+            <Setter Property="Foreground" Value="#1B5E20" />
+        </Style>
+        <Style x:Key="JogZ" TargetType="Button" BasedOn="{StaticResource JogButton}">
+            <Setter Property="Background" Value="#DEE8FA" />
+            <Setter Property="Foreground" Value="#0D47A1" />
+        </Style>
         <Style x:Key="HoldButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="40" />
             <Setter Property="Background" Value="#FFF4D6" />
