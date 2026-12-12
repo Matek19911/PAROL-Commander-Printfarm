@@ -360,3 +360,45 @@ public class ControllerSimulationTests
         File.Delete(path);
     }
 }
+
+public class SpaceMouseViewTests
+{
+    static void Near(Vec3 a, Vec3 b) => Assert.True((a - b).Length < 1e-9, $"{a} != {b}");
+
+    [Fact]
+    public void ViewAxes_FollowCamera()
+    {
+        // Blick entlang +Y: rechts = +X, weg = +Y
+        var (r, a) = SpaceMouseMapper.ViewAxes(new Vec3(0, 1, -0.3), new Vec3(0, 0.3, 1));
+        Near(r, new Vec3(1, 0, 0)); Near(a, new Vec3(0, 1, 0));
+        // Benutzer steht vor dem Roboter und blickt zu ihm (Blick entlang -X): rechts = +Y
+        (r, a) = SpaceMouseMapper.ViewAxes(new Vec3(-1, 0, -0.5), new Vec3(-0.4, 0, 1));
+        Near(r, new Vec3(0, 1, 0)); Near(a, new Vec3(-1, 0, 0));
+        // Blick senkrecht von oben, Bildschirm-oben = +X: weg = +X
+        (r, a) = SpaceMouseMapper.ViewAxes(new Vec3(0, 0, -1), new Vec3(1, 0, 0));
+        Near(a, new Vec3(1, 0, 0)); Near(r, new Vec3(0, -1, 0));
+    }
+
+    [Fact]
+    public void ViewToBase_KeepsUpVertical()
+    {
+        var (r, a) = SpaceMouseMapper.ViewAxes(new Vec3(-1, -1, -1), new Vec3(0, 0, 1));
+        Near(SpaceMouseMapper.ViewToBase(new Vec3(0, 0, 1), r, a), new Vec3(0, 0, 1));
+        var v = SpaceMouseMapper.ViewToBase(new Vec3(0, 1, 0), r, a);
+        Assert.Equal(0, v.Z, 9);
+        Assert.True(v.X < 0 && v.Y < 0); // vom Betrachter weg
+    }
+
+    [Fact]
+    public void DefaultSigns_MapCapToRightAwayUp()
+    {
+        var cfg = new SpaceMouseSettings { Deadband = 0, Exponent = 1 };
+        // Gerät: X rechts, Y zum Benutzer, Z nach unten (Rohwerte)
+        var s = new SpaceMouseState { Tx = 350 };
+        Assert.Equal(1, SpaceMouseMapper.Map(s, cfg).Lin.X, 6);
+        s = new SpaceMouseState { Ty = -350 };   // Kappe von mir weg geschoben
+        Assert.Equal(1, SpaceMouseMapper.Map(s, cfg).Lin.Y, 6);
+        s = new SpaceMouseState { Tz = -350 };   // Kappe hochgezogen
+        Assert.Equal(1, SpaceMouseMapper.Map(s, cfg).Lin.Z, 6);
+    }
+}

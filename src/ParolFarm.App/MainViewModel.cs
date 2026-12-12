@@ -140,6 +140,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] bool _smInvRx;
     [ObservableProperty] bool _smInvRy;
     [ObservableProperty] bool _smInvRz;
+    [ObservableProperty] bool _smFollowView = true;
 
     public MainViewModel()
     {
@@ -307,6 +308,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // ---------------- Daten für die 3D-Ansicht
 
+    /// <summary>Liefert Blickrichtung und Bildschirm-oben der 3D-Ansicht (wird vom Fenster gesetzt).</summary>
+    public Func<(Vec3 Look, Vec3 ScreenUp)>? CameraAxes { get; set; }
+
+    /// <summary>SpaceMouse bewegt gerade relativ zur 3D-Ansicht (Basis-Modus mit "folgt der Ansicht").</summary>
+    public bool SpaceMouseFollowsView => !ToolFrame && Settings.SpaceMouse.FollowView;
+
+    public string ViewHint => !SpaceMouseActive ? ""
+        : SpaceMouseFollowsView
+            ? "SpaceMouse bewegt wie gesehen: Kappe weg = vom Betrachter weg, rechts = rechts, hoch = hoch"
+            : ToolFrame ? "SpaceMouse bewegt im Werkzeug (TCP): siehe beschriftetes TCP-Kreuz"
+                        : "SpaceMouse bewegt in den Basis-Achsen: siehe beschriftetes Basis-Kreuz";
+
     /// <summary>Ist-Gelenkwinkel; ohne Verbindung die Standby-Pose.</summary>
     public double[] ViewJointsRad
     {
@@ -396,6 +409,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var (lin, ang) = SpaceMouseMapper.Map(_spaceMouse.State, Settings.SpaceMouse);
             if (lin.Length > 0 || ang.Length > 0)
             {
+                if (SpaceMouseFollowsView && CameraAxes != null)
+                {
+                    // Wie in CAD: Kappe weg = vom Betrachter weg, rechts = Bildschirm-rechts, hoch = Roboter-Z
+                    var (look, up) = CameraAxes();
+                    var (right, away) = SpaceMouseMapper.ViewAxes(look, up);
+                    lin = SpaceMouseMapper.ViewToBase(lin, right, away);
+                    ang = SpaceMouseMapper.ViewToBase(ang, right, away);
+                    frame = JogFrame.Base;
+                }
                 _robot.JogCartesian(lin, ang, frame);
                 return;
             }
@@ -713,8 +735,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var m = s.SpaceMouse;
         SmDeadband = m.Deadband * 100; SmExponent = m.Exponent; SmDominant = m.DominantAxisOnly;
         SmTranslation = m.TranslationEnabled; SmRotation = m.RotationEnabled;
-        SmInvX = m.TranslationSign[0] < 0; SmInvY = m.TranslationSign[1] < 0; SmInvZ = m.TranslationSign[2] < 0;
-        SmInvRx = m.RotationSign[0] < 0; SmInvRy = m.RotationSign[1] < 0; SmInvRz = m.RotationSign[2] < 0;
+        // "Umkehren" bedeutet: abweichend vom Standard
+        var d = SpaceMouseSettings.DefaultSign;
+        SmInvX = m.TranslationSign[0] != d[0]; SmInvY = m.TranslationSign[1] != d[1]; SmInvZ = m.TranslationSign[2] != d[2];
+        SmInvRx = m.RotationSign[0] != d[0]; SmInvRy = m.RotationSign[1] != d[1]; SmInvRz = m.RotationSign[2] != d[2];
+        SmFollowView = m.FollowView;
     }
 
     void ApplySettingsToRobot()
@@ -745,8 +770,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         m.DominantAxisOnly = SmDominant;
         m.TranslationEnabled = SmTranslation;
         m.RotationEnabled = SmRotation;
-        m.TranslationSign = new[] { SmInvX ? -1 : 1, SmInvY ? -1 : 1, SmInvZ ? -1 : 1 };
-        m.RotationSign = new[] { SmInvRx ? -1 : 1, SmInvRy ? -1 : 1, SmInvRz ? -1 : 1 };
+        var d = SpaceMouseSettings.DefaultSign;
+        m.TranslationSign = new[] { SmInvX ? -d[0] : d[0], SmInvY ? -d[1] : d[1], SmInvZ ? -d[2] : d[2] };
+        m.RotationSign = new[] { SmInvRx ? -d[0] : d[0], SmInvRy ? -d[1] : d[1], SmInvRz ? -d[2] : d[2] };
+        m.FollowView = SmFollowView;
         s.Save();
         ApplySettingsToRobot();
         RebuildWaypoints(); // Anzeige mit neuem TCP

@@ -31,6 +31,7 @@ public partial class MainWindow : Window
             b.LostMouseCapture += (_, _) => _vm.StopMoveToSelected();
         }
 
+        _vm.CameraAxes = RobotView.CameraAxes;
         _vm.FramesChanged += () => RobotView.SetFrames(_vm.Frames);
         RobotView.SetFrames(_vm.Frames);
 
@@ -40,7 +41,11 @@ public partial class MainWindow : Window
         // 3D-Ansicht mit ca. 30 Bildern pro Sekunde nachführen
         _viewTimer = new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(33),
             System.Windows.Threading.DispatcherPriority.Render,
-            (_, _) => RobotView.Update(_vm.ViewJointsRad, _vm.ViewGripperClosed, _vm.ViewTcp, _vm.GhostJointsRad, _vm.ToolFrame),
+            (_, _) =>
+            {
+                RobotView.Update(_vm.ViewJointsRad, _vm.ViewGripperClosed, _vm.ViewTcp, _vm.GhostJointsRad, _vm.ToolFrame);
+                RobotView.Hint = _vm.ViewHint;
+            },
             Dispatcher);
         Closed += (_, _) => { _viewTimer.Stop(); _vm.Dispose(); };
     }

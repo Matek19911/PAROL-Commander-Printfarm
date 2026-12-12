@@ -16,9 +16,18 @@ public sealed class SpaceMouseSettings
     public bool TranslationEnabled { get; set; } = true;
     public bool RotationEnabled { get; set; } = true;
 
-    // Vorzeichen je Achse (+1/-1), bezogen auf Roboter X,Y,Z / Rx,Ry,Rz
+    /// <summary>
+    /// Standard-Vorzeichen: Rohwerte des Geräts (X rechts, Y zum Benutzer, Z nach unten) auf
+    /// rechts / von mir weg / hoch.
+    /// </summary>
+    public static readonly int[] DefaultSign = { 1, -1, -1 };
+
+    // Vorzeichen je Achse (+1/-1): rechts, weg, hoch bzw. Drehung um diese Achsen
     public int[] TranslationSign { get; set; } = { 1, -1, -1 };
     public int[] RotationSign { get; set; } = { 1, -1, -1 };
+
+    /// <summary>Im Basis-Modus bewegt die SpaceMouse so, wie man den Roboter in der 3D-Ansicht sieht (wie CAD).</summary>
+    public bool FollowView { get; set; } = true;
 }
 
 /// <summary>Programmeinstellungen, gespeichert unter %APPDATA%\ParolFarm\settings.json.</summary>

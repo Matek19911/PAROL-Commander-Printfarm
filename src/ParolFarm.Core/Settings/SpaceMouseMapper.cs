@@ -37,9 +37,34 @@ public sealed class SpaceMouseState
     }
 }
 
-/// <summary>Rechnet SpaceMouse-Rohwerte in normierte Jog-Vorgaben (-1..1) um.</summary>
+/// <summary>
+/// Rechnet SpaceMouse-Rohwerte in normierte Jog-Vorgaben (-1..1) um.
+/// Ergebnis (mit Standard-Vorzeichen): X = Kappe nach rechts, Y = Kappe von mir weg, Z = Kappe hoch;
+/// Drehungen entsprechend um diese Achsen (Rechte-Hand-Regel).
+/// </summary>
 public static class SpaceMouseMapper
 {
+    static readonly Vec3 Up = new(0, 0, 1);
+
+    /// <summary>
+    /// Waagerechte Bildschirmachsen der 3D-Ansicht im Roboter-Basissystem: "rechts" und "vom Betrachter weg".
+    /// Hoch bleibt immer die Roboter-Z-Achse, damit Kappe hoch/runter den Roboter senkrecht bewegt.
+    /// </summary>
+    /// <param name="look">Blickrichtung der Kamera.</param>
+    /// <param name="screenUp">Bildschirm-oben der Kamera (für den Blick fast senkrecht von oben).</param>
+    public static (Vec3 Right, Vec3 Away) ViewAxes(Vec3 look, Vec3 screenUp)
+    {
+        var away = new Vec3(look.X, look.Y, 0);
+        if (away.Length < 0.15 * look.Length)
+            away = new Vec3(screenUp.X, screenUp.Y, 0) * System.Math.Sign(-look.Z == 0 ? 1 : -look.Z);
+        if (away.Length < 1e-9) away = new Vec3(1, 0, 0);
+        away = away.Normalized();
+        return (away.Cross(Up).Normalized(), away);
+    }
+
+    /// <summary>Wandelt eine Vorgabe in Ansichts-Achsen (rechts, weg, hoch) in das Basissystem um.</summary>
+    public static Vec3 ViewToBase(Vec3 v, Vec3 right, Vec3 away) => right * v.X + away * v.Y + Up * v.Z;
+
     public static (Vec3 Lin, Vec3 Ang) Map(SpaceMouseState s, SpaceMouseSettings cfg)
     {
         double Shape(int raw)

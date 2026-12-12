@@ -37,12 +37,17 @@ Einstellungen, Punkte und Programme liegen unter `%APPDATA%\ParolFarm\`.
 ### SpaceMouse
 
 - Die SpaceMouse wird direkt über Windows (Raw Input) gelesen. **Der 3DxWare-Treiber ist nicht nötig.**
-- Sie steuert den TCP kartesisch, wahlweise im Basis- oder im Werkzeug-Koordinatensystem.
+- Sie steuert den TCP kartesisch. Im Modus **Basis** bewegt sie den Roboter so, wie man ihn in der
+  3D-Ansicht sieht (wie in CAD-Programmen): Kappe von sich weg schieben = Roboter fährt vom Betrachter
+  weg, nach rechts = nach rechts, hochziehen = hoch. Kippen und Drehen der Kappe drehen den Greifer
+  genauso. Dafür die 3D-Ansicht so drehen, wie man vor dem Roboter steht.
+  Abschaltbar unter *Einstellungen*. Dann gelten die festen Roboterachsen.
+- Im Modus **Werkzeug** bewegt sie entlang der Greiferachsen (TCP-Kreuz in der 3D-Ansicht).
 - Linke Taste: Greifer auf/zu. Rechte Taste: zwischen Basis und Werkzeug umschalten.
 - Der Roboter bewegt sich nur, solange das Programmfenster aktiv ist. Verliert das Fenster den
   Fokus oder bleiben Eingaben länger als 250 ms aus, stoppt er.
-- Achsrichtung, Totzone, Kennlinie und der Modus *dominante Achse* sind unter
-  *Einstellungen* einstellbar.
+- Falls eine Richtung falsch herum ist, lässt sie sich unter *Einstellungen* umkehren.
+  Dort sind auch Totzone, Kennlinie und der Modus *dominante Achse* einstellbar.
 
 ### Zelle: Druckplatten und Kiste (Koordinatensysteme)
 

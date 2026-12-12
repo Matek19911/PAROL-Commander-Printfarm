@@ -49,6 +49,7 @@ public sealed class RobotView3D : Border
         var top = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
         top.Children.Add(_ghostBox);
         top.Children.Add(_error);
+        top.Children.Add(_hint);
         grid.Children.Add(top);
         grid.Children.Add(new TextBlock
         {
@@ -513,6 +514,28 @@ public sealed class RobotView3D : Border
     }
 
     // ------------------------------------------------------------------ Kamera
+
+    readonly TextBlock _hint = new()
+    {
+        Foreground = new SolidColorBrush(Color.FromRgb(0x0D, 0x47, 0xA1)), FontWeight = FontWeights.SemiBold,
+        Margin = new Thickness(8, 0, 8, 2), TextWrapping = TextWrapping.Wrap,
+    };
+
+    /// <summary>Hinweiszeile oben links (z. B. wie die SpaceMouse gerade bewegt).</summary>
+    public string Hint
+    {
+        get => _hint.Text;
+        set { if (_hint.Text != value) _hint.Text = value; }
+    }
+
+    /// <summary>Blickrichtung und Bildschirm-oben der Kamera im Roboter-Basissystem.</summary>
+    public (Vec3 Look, Vec3 ScreenUp) CameraAxes()
+    {
+        var f = _camera.LookDirection; f.Normalize();
+        var r = Vector3D.CrossProduct(f, _camera.UpDirection);
+        var u = r.Length > 1e-9 ? Vector3D.CrossProduct(r, f) : _camera.UpDirection;
+        return (new Vec3(f.X, f.Y, f.Z), new Vec3(u.X, u.Y, u.Z));
+    }
 
     void ResetCamera()
     {

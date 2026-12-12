@@ -173,7 +173,8 @@
                                 <CheckBox Content="SpaceMouse aktiv" IsChecked="{Binding SpaceMouseActive}" />
                                 <TextBlock Text="{Binding SpaceMouseText}" FontFamily="Consolas" Margin="3" TextWrapping="Wrap" />
                                 <TextBlock Foreground="#555" TextWrapping="Wrap" Margin="3">
-                                    Linke Taste: Greifer auf/zu · Rechte Taste: Basis ↔ Werkzeug.
+                                    Im Modus „Basis“ bewegt die SpaceMouse so, wie du den Roboter in der 3D-Ansicht siehst
+                                    (abschaltbar unter Einstellungen). Linke Taste: Greifer auf/zu · Rechte Taste: Basis ↔ Werkzeug.
                                     Bewegt nur, solange dieses Fenster aktiv ist.
                                 </TextBlock>
                             </StackPanel>
@@ -473,14 +474,21 @@
                                 <CheckBox Content="Translation" IsChecked="{Binding SmTranslation}" />
                                 <CheckBox Content="Rotation" IsChecked="{Binding SmRotation}" />
                                 <CheckBox Content="Nur stärkste Achse (dominante Achse)" IsChecked="{Binding SmDominant}" />
-                                <TextBlock Text="Richtung umkehren:" Style="{StaticResource Label}" Margin="2,8,2,2" />
+                                <CheckBox Content="Bewegt wie in der 3D-Ansicht gesehen (wie CAD)" IsChecked="{Binding SmFollowView}" FontWeight="SemiBold" Margin="3,8,3,0" />
+                                <TextBlock TextWrapping="Wrap" Foreground="#555" Margin="22,0,3,4">
+                                    Gilt im Modus „Basis“: Kappe von dir weg = Roboter fährt in der 3D-Ansicht vom Betrachter weg,
+                                    nach rechts = nach rechts, hochziehen = hoch. Kappe kippen/drehen dreht den Greifer genauso.
+                                    Dreh die 3D-Ansicht so, wie du vor dem Roboter stehst.
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource Label}" Margin="2,8,2,2"
+                                           Text="Nur falls eine Richtung falsch herum ist – umkehren:" />
                                 <UniformGrid Columns="3">
-                                    <CheckBox Content="X" IsChecked="{Binding SmInvX}" />
-                                    <CheckBox Content="Y" IsChecked="{Binding SmInvY}" />
-                                    <CheckBox Content="Z" IsChecked="{Binding SmInvZ}" />
-                                    <CheckBox Content="Rx" IsChecked="{Binding SmInvRx}" />
-                                    <CheckBox Content="Ry" IsChecked="{Binding SmInvRy}" />
-                                    <CheckBox Content="Rz" IsChecked="{Binding SmInvRz}" />
+                                    <CheckBox Content="rechts/links" IsChecked="{Binding SmInvX}" />
+                                    <CheckBox Content="weg/her" IsChecked="{Binding SmInvY}" />
+                                    <CheckBox Content="hoch/runter" IsChecked="{Binding SmInvZ}" />
+                                    <CheckBox Content="kippen vor" IsChecked="{Binding SmInvRx}" />
+                                    <CheckBox Content="kippen seitl." IsChecked="{Binding SmInvRy}" />
+                                    <CheckBox Content="drehen" IsChecked="{Binding SmInvRz}" />
                                 </UniformGrid>
                             </StackPanel>
                         </GroupBox>
