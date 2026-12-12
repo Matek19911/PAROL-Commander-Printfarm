@@ -37,13 +37,12 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => _vm.AttachSpaceMouse(this);
         Activated += (_, _) => _vm.SetWindowActive(true);
         Deactivated += (_, _) => _vm.SetWindowActive(false);
-        Closed += (_, _) => { _viewTimer.Stop(); _vm.Dispose(); };
-
         // 3D-Ansicht mit ca. 30 Bildern pro Sekunde nachführen
         _viewTimer = new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(33),
             System.Windows.Threading.DispatcherPriority.Render,
             (_, _) => RobotView.Update(_vm.ViewJointsRad, _vm.ViewGripperClosed, _vm.ViewTcp, _vm.GhostJointsRad, _vm.ToolFrame),
             Dispatcher);
+        Closed += (_, _) => { _viewTimer.Stop(); _vm.Dispose(); };
     }
 
     static IEnumerable<Button> FindButtons(DependencyObject parent)
